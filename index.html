@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Things & Style — Modern Online Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .cart-drawer {
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .cart-overlay {
+      transition: opacity 0.3s ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#" class="text-xl font-bold tracking-tight text-slate-900 flex items-center gap-2 shrink-0">
+        <span class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center text-sm">TS</span>
+        Things & Style
+      </a>
+
+      <!-- Search -->
+      <div class="flex-1 max-w-md hidden sm:block">
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Search products..."
+          class="w-full px-4 py-2 rounded-full bg-slate-100 border border-transparent focus:bg-white focus:border-slate-300 focus:outline-none text-sm transition"
+        />
+      </div>
+
+      <!-- Cart Button -->
+      <button
+        id="openCartBtn"
+        class="relative inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition cursor-pointer"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 9m12-9l2 9m-10-4a1 1 0 11-2 0 1 1 0 012 0zm10 0a1 1 0 11-2 0 1 1 0 012 0z" />
+        </svg>
+        <span>Cart</span>
+        <span
+          id="cartCount"
+          class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-white text-slate-900 text-xs font-bold"
+        >0</span>
+      </button>
+    </div>
+
+    <!-- Mobile Search -->
+    <div class="px-4 pb-3 sm:hidden">
+      <input
+        id="searchInputMobile"
+        type="text"
+        placeholder="Search products..."
+        class="w-full px-4 py-2 rounded-full bg-slate-100 border border-transparent focus:bg-white focus:border-slate-300 focus:outline-none text-sm transition"
+      />
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Hero -->
+    <section class="mb-8 rounded-2xl bg-slate-900 text-white p-8 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="max-w-xl">
+        <span class="inline-block px-3 py-1 rounded-full bg-white/10 text-xs font-medium mb-3">New Collection 2026</span>
+        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight mb-3">Curated essentials for everyday life.</h1>
+        <p class="text-slate-300 text-sm sm:text-base">Minimalist apparel, modern accessories, cozy home goods, and reliable electronics—all in one place.</p>
+      </div>
+      <a href="#catalog" class="px-6 py-3 rounded-full bg-white text-slate-900 font-semibold text-sm hover:bg-slate-100 transition shrink-0">
+        Shop Now
+      </a>
+    </section>
+
+    <!-- Filters & Sort -->
+    <section id="catalog" class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div id="categoryFilters" class="flex flex-wrap gap-2"></div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <label for="sortSelect" class="text-sm text-slate-500">Sort by:</label>
+        <select
+          id="sortSelect"
+          class="px-3 py-2 rounded-lg bg-white border border-slate-200 text-sm focus:outline-none focus:border-slate-400 cursor-pointer"
+        >
+          <option value="default">Featured</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Product Grid -->
+    <section id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-16">
+      <p class="text-slate-500 text-lg font-medium">No products found.</p>
+      <p class="text-slate-400 text-sm mt-1">Try adjusting your search or category filter.</p>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-8 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+      <p>© 2026 Things & Style. All rights reserved.</p>
+      <p>Demo store — no real payments are processed.</p>
+    </div>
+  </footer>
+
+  <!-- Cart Overlay -->
+  <div id="cartOverlay" class="cart-overlay fixed inset-0 bg-slate-900/50 z-40 opacity-0 pointer-events-none"></div>
+
+  <!-- Cart Slide-Over Drawer -->
+  <aside
+    id="cartDrawer"
+    class="cart-drawer fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 translate-x-full flex flex-col"
+  >
+    <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+      <h2 class="text-lg font-bold">Your Cart</h2>
+      <button id="closeCartBtn" class="p-2 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer" aria-label="Close cart">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="cartItems" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+
+    <!-- Checkout Section -->
+    <div class="border-t border-slate-200 p-6 bg-slate-50 space-y-4">
+      <div class="flex items-center justify-between text-base font-bold">
+        <span>Total</span>
+        <span id="cartTotal">$0.00</span>
+      </div>
+
+      <form id="checkoutForm" class="space-y-3">
+        <input
+          type="text"
+          id="customerName"
+          required
+          placeholder="Your Name"
+          class="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-sm focus:outline-none focus:border-slate-400"
+        />
+        <input
+          type="email"
+          id="customerEmail"
+          required
+          placeholder="Email Address"
+          class="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-sm focus:outline-none focus:border-slate-400"
+        />
+        <button
+          type="submit"
+          id="checkoutBtn"
+          class="w-full py-3 rounded-xl bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+        >
+          Place Test Order
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-slate-900 text-white text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-300"
+  ></div>
+
+  <script>
+    const PRODUCTS = [
+      {
+        id: 1,
+        name: "Minimalist Cotton Hoodie",
+        category: "Clothing",
+        price: 58.00,
+        description: "Heavyweight organic cotton with a relaxed everyday fit.",
+        image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: 2,
+        name: "Canvas Everyday Tote",
+        category: "Accessories",
+        price: 29.00,
+        description: "Durable 14oz canvas bag with an interior zip pocket.",
+        image: "https://images.unsplash.com/photo-1597484661643-2f5fef640dd1?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: 3,
+        name: "Ceramic Pour-Over Mug",
+        category: "Home",
+        price: 22.00,
+        description: "Hand-glazed matte stoneware mug (12 oz).",
+        image: "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: 4,
+        name: "Wireless Over-Ear Headphones",
+        category: "Electronics",
+        price: 129.00,
+        description: "Balanced sound, active noise canceling, 30-hour battery.",
+        image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: 5,
+        name: "Classic Denim Jacket",
+        category: "Clothing",
+        price: 84.00,
+        description: "Mid-wash selvedge denim tailored for layering.",
+        image: "https://images.unsplash.com/photo-1576995853123-5a10305d93c0?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: 6,
+        name: "Analog Minimalist Watch",
+        category: "Accessories",
+        price: 95.00,
+        description: "Brushed steel case with a soft Italian leather strap.",
+        image: "https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: 7,
+        name: "Modern Desk Lamp",
+        category: "Home",
+        price: 49.00,
+        description: "Adjustable LED arm with three warm dimming levels.",
+        image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: 8,
+        name: "Compact Bluetooth Speaker",
+        category: "Electronics",
+        price: 64.00,
+        description: "Water-resistant portable speaker with crisp bass.",
+        image: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=600&q=80"
+      }
+    ];
+
+    const CATEGORIES = ["All", "Clothing", "Accessories", "Home", "Electronics"];
+
+    let state = {
+      category: "All",
+      search: "",
+      sort: "default",
+      cart: JSON.parse(localStorage.getItem("ts_cart") || "[]")
+    };
+
+    const productGrid = document.getElementById("productGrid");
+    const emptyState = document.getElementById("emptyState");
+    const categoryFilters = document.getElementById("categoryFilters");
+    const sortSelect = document.getElementById("sortSelect");
+    const searchInput = document.getElementById("searchInput");
+    const searchInputMobile = document.getElementById("searchInputMobile");
+
+    const cartDrawer = document.getElementById("cartDrawer");
+    const cartOverlay = document.getElementById("cartOverlay");
+    const openCartBtn = document.getElementById("openCartBtn");
+    const closeCartBtn = document.getElementById("closeCartBtn");
+    const cartItemsEl = document.getElementById("cartItems");
+    const cartCountEl = document.getElementById("cartCount");
+    const cartTotalEl = document.getElementById("cartTotal");
+    const checkoutForm = document.getElementById("checkoutForm");
+    const checkoutBtn = document.getElementById("checkoutBtn");
+    const toastEl = document.getElementById("toast");
+
+    let toastTimer;
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.remove("opacity-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add("opacity-0");
+      }, 2400);
+    }
+
+    function saveCart() {
+      localStorage.setItem("ts_cart", JSON.stringify(state.cart));
+    }
+
+    function renderCategories() {
+      categoryFilters.innerHTML = CATEGORIES.map(cat => {
+        const active = state.category === cat;
+        return `
+          <button
+            data-category="${cat}"
+            class="px-4 py-2 rounded-full text-sm font-medium transition cursor-pointer ${
+              active
+                ? "bg-slate-900 text-white"
+                : "bg-white text-slate-600 border border-slate-200 hover:border-slate-400"
+            }"
+          >${cat}</button>
+        `;
+      }).join("");
+
+      categoryFilters.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.category = btn.dataset.category;
+          renderCategories();
+          renderProducts();
+        });
+      });
+    }
+
+    function renderProducts() {
+      let filtered = PRODUCTS.filter(p => {
+        const matchCat = state.category === "All" || p.category === state.category;
+        const q = state.search.toLowerCase();
+        const matchSearch = p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      if (state.sort === "price-asc") {
+        filtered.sort((a, b) => a.price - b.price);
+      } else if (state.sort === "price-desc") {
+        filtered.sort((a, b) => b.price - a.price);
+      }
+
+      if (filtered.length === 0) {
+        productGrid.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      productGrid.innerHTML = filtered.map(p => `
+        <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col hover:shadow-md transition">
+          <div class="aspect-square bg-slate-100 overflow-hidden">
+            <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover hover:scale-105 transition duration-300" loading="lazy" />
+          </div>
+          <div class="p-4 flex flex-col flex-1">
+            <span class="text-xs font-medium text-slate-400 uppercase tracking-wide">${p.category}</span>
+            <h3 class="text-base font-semibold text-slate-900 mt-1">${p.name}</h3>
+            <p class="text-sm text-slate-500 mt-1 flex-1">${p.description}</p>
+            <div class="mt-4 flex items-center justify-between gap-3">
+              <span class="text-lg font-bold text-slate-900">$${p.price.toFixed(2)}</span>
+              <button
+                data-add="${p.id}"
+                class="px-4 py-2 rounded-full bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition cursor-pointer"
+              >Add to Cart</button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      productGrid.querySelectorAll("[data-add]").forEach(btn => {
+        btn.addEventListener("click", () => addToCart(Number(btn.dataset.add)));
+      });
+    }
+
+    function addToCart(productId) {
+      const existing = state.cart.find(item => item.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.cart.push({ id: productId, qty: 1 });
+      }
+      saveCart();
+      renderCart();
+      const product = PRODUCTS.find(p => p.id === productId);
+      showToast(`Added "${product.name}" to cart`);
+    }
+
+    function updateQty(productId, delta) {
+      const item = state.cart.find(i => i.id === productId);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        state.cart = state.cart.filter(i => i.id !== productId);
+      }
+      saveCart();
+      renderCart();
+    }
+
+    function renderCart() {
+      const totalCount = state.cart.reduce((sum, i) => sum + i.qty, 0);
+      cartCountEl.textContent = totalCount;
+
+      if (state.cart.length === 0) {
+        cartItemsEl.innerHTML = `<p class="text-center text-slate-400 py-12 text-sm">Your cart is empty.</p>`;
+        cartTotalEl.textContent = "$0.00";
+        checkoutBtn.disabled = true;
+        return;
+      }
+
+      checkoutBtn.disabled = false;
+      let total = 0;
+
+      cartItemsEl.innerHTML = state.cart.map(item => {
+        const product = PRODUCTS.find(p => p.id === item.id);
+        if (!product) return "";
+        total += product.price * item.qty;
+        return `
+          <div class="flex gap-4 items-center">
+            <img src="${product.image}" alt="${product.name}" class="w-16 h-16 rounded-lg object-cover bg-slate-100 shrink-0" />
+            <div class="flex-1 min-w-0">
+              <h4 class="text-sm font-semibold text-slate-900 truncate">${product.name}</h4>
+              <p class="text-sm text-slate-500">$${product.price.toFixed(2)}</p>
+              <div class="flex items-center gap-2 mt-2">
+                <button data-dec="${product.id}" class="w-6 h-6 rounded border border-slate-300 text-xs font-bold hover:bg-slate-100 cursor-pointer">-</button>
+                <span class="text-sm font-medium w-5 text-center">${item.qty}</span>
+                <button data-inc="${product.id}" class="w-6 h-6 rounded border border-slate-300 text-xs font-bold hover:bg-slate-100 cursor-pointer">+</button>
+              </div>
+            </div>
+            <span class="text-sm font-semibold text-slate-900">$${(product.price * item.qty).toFixed(2)}</span>
+          </div>
+        `;
+      }).join("");
+
+      cartTotalEl.textContent = `$${total.toFixed(2)}`;
+
+      cartItemsEl.querySelectorAll("[data-dec]").forEach(btn => {
+        btn.addEventListener("click", () => updateQty(Number(btn.dataset.dec), -1));
+      });
+      cartItemsEl.querySelectorAll("[data-inc]").forEach(btn => {
+        btn.addEventListener("click", () => updateQty(Number(btn.dataset.inc), 1));
+      });
+    }
+
+    function openCart() {
+      cartDrawer.classList.remove("translate-x-full");
+      cartOverlay.classList.remove("opacity-0", "pointer-events-none");
+    }
+
+    function closeCart() {
+      cartDrawer.classList.add("translate-x-full");
+      cartOverlay.classList.add("opacity-0", "pointer-events-none");
+    }
+
+    // Event Listeners
+    openCartBtn.addEventListener("click", openCart);
+    closeCartBtn.addEventListener("click", closeCart);
+    cartOverlay.addEventListener("click", closeCart);
+
+    sortSelect.addEventListener("change", e => {
+      state.sort = e.target.value;
+      renderProducts();
+    });
+
+    function handleSearch(e) {
+      state.search = e.target.value;
+      searchInput.value = state.search;
+      searchInputMobile.value = state.search;
+      renderProducts();
+    }
+    searchInput.addEventListener("input", handleSearch);
+    searchInputMobile.addEventListener("input", handleSearch);
+
+    checkoutForm.addEventListener("submit", e => {
+      e.preventDefault();
+      if (state.cart.length === 0) return;
+      const name = document.getElementById("customerName").value.trim();
+      state.cart = [];
+      saveCart();
+      renderCart();
+      checkoutForm.reset();
+      closeCart();
+      showToast(`Thank you, ${name}! Your test order has been placed.`);
+    });
+
+    // Init
+    renderCategories();
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
